@@ -101,49 +101,86 @@ function wire(pipe, ctrlSel){
 }
 
 
-/* ───────── 首屏信号图：三条流水线，第一条每三轮熔断一次 ───────── */
+/* ───────── 首屏流水线图：所有项目共用的一种跑法。通过、转人工、熔断按固定节奏轮流出现 ───────── */
 (function(){
-  var fig = $('sig'); if (!fig) return;
-  var NS = 'http://www.w3.org/2000/svg', g = $('spk'), hp = $('slh'), HL = hp.getTotalLength();
-  function pk(){ var w = document.createElementNS(NS, 'g'); w.innerHTML = '<circle class="pk-g" r="12"/><circle class="pk" r="5"/>'; g.appendChild(w); return w; }
-  var lanes = [1, 2, 3].map(function(i, k){
-    var p = $('sl' + i), L = p.getTotalLength(), lo = 0, hi = L;
-    while (hi - lo > 1){ var m = (lo + hi) / 2; if (p.getPointAtLength(m).x < 448) lo = m; else hi = m; }
-    return {p:p, L:L, gate:hi, gEl:$('sg' + i), d:-k * 170, run:0, mode:'main', fl:false, hold:0, el:pk()};
-  });
-  var V = 150, last = 0, raf = 0, on = false;
-  function put(l, pt){ l.el.setAttribute('transform', 'translate(' + pt.x + ',' + pt.y + ')'); }
-  function flash(el, c, ms){ el.classList.add(c); setTimeout(function(){ el.classList.remove(c); }, ms); }
+  var fig = $('flow'); if (!fig) return;
+  var NS = 'http://www.w3.org/2000/svg', tkG = $('flTk');
+  var M = $('flM'), H = $('flH'), X = $('flX'), LH = H.getTotalLength(), LX = X.getTotalLength();
+  var key = $('flKey').children, st = $('flSt'), msg = $('flMsg'), n = [$('flN1'), $('flN2'), $('flN3')], cnt = [0, 0, 0];
+  var SEQ = ['pass', 'pass', 'human', 'pass', 'pass', 'pass', 'human', 'pass', 'halt'], si = 0;
+  var TXT = {
+    pass:'门禁通过，结果交付',
+    human:'置信度不够，转人工确认',
+    back:'人工确认完，继续往下走',
+    halt:'连续失败，熔断停链，等人排查',
+    resume:'排查完，从断点续跑'
+  };
+  function hl(k){ for (var i = 0; i < key.length; i++) key[i].classList.toggle('on', i === k); }
+  function say(t, k){ msg.textContent = t; if (k != null) hl(k); }
+  function flash(el, ms){ el.classList.add('on'); setTimeout(function(){ el.classList.remove('on'); }, ms); }
+  function bump(i){ cnt[i]++; n[i].textContent = cnt[i]; }
+  // 主线上 x 坐标就是长度：起点20
+  function onMain(x){ return M.getPointAtLength(x - 20); }
+  var toks = [], V = 160, spawnT = 0, halted = 0, last = 0, raf = 0, on = false;
+  function mk(){
+    var g = document.createElementNS(NS, 'g');
+    g.innerHTML = '<circle class="tk-g" r="9"/><circle class="tk" r="3.6"/>';
+    tkG.appendChild(g);
+    toks.push({el:g, seg:'A', x:70, d:0, wait:0, ai:false});
+  }
+  function put(t, pt){ t.el.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ',' + pt.y.toFixed(1) + ')'); }
+  function kill(t){ t.el.remove(); t.dead = true; }
   function frame(ts){
     var dt = last ? Math.min((ts - last) / 1000, .05) : 0; last = ts;
-    lanes.forEach(function(l, k){
-      if (l.hold > 0){ l.hold -= dt; if (l.hold <= 0){ fig.classList.remove('halted'); l.mode = 'main'; l.d = 0; l.fl = false; l.run++; l.el.classList.remove('h'); } l.el.style.opacity = 0; return; }
-      l.d += V * dt;
-      if (l.d < 0){ l.el.style.opacity = 0; return; }
-      l.el.style.opacity = 1;
-      if (l.mode === 'main'){
-        if (!l.fl && l.d >= l.gate){
-          l.fl = true;
-          if (k === 0 && l.run % 3 === 2){ l.mode = 'halt'; l.d = 0; l.el.classList.add('h'); flash(l.gEl, 'h', 1800); fig.classList.add('halted'); }
-          else flash(l.gEl, 'p', 520);
+    if (halted > 0){
+      halted -= dt;
+      if (halted <= 0){ fig.classList.remove('halt'); st.textContent = 'RUNNING'; say(TXT.resume, 4); spawnT = .6; }
+    } else {
+      spawnT -= dt;
+      if (spawnT <= 0){ mk(); spawnT = 1.25; flash($('flIn'), 260); }
+      toks.forEach(function(t){
+        if (t.wait > 0){ t.wait -= dt; if (t.wait <= 0){ $('flHu').classList.remove('on'); say(TXT.back, 3); } return; }
+        if (t.seg === 'A'){
+          t.x += V * dt;
+          if (!t.ai && t.x >= 250){ t.ai = true; fig.classList.add('work'); setTimeout(function(){ fig.classList.remove('work'); }, 260); }
+          if (t.x >= 420){
+            flash($('flG'), 320);
+            var o = SEQ[si++ % SEQ.length];
+            if (o === 'pass'){ t.seg = 'B'; t.x = 420; say(TXT.pass, 2); }
+            else if (o === 'human'){ t.seg = 'H'; t.d = 0; t.held = false; bump(1); say(TXT.human, 3); }
+            else { t.seg = 'X'; t.d = 0; say(TXT.halt, 4); }
+          }
+          if (t.seg === 'A' || t.seg === 'B') put(t, onMain(t.x));
+        } else if (t.seg === 'B'){
+          t.x += V * dt;
+          if (t.x >= 610){ flash($('flC'), 360); bump(0); kill(t); return; }
+          put(t, onMain(t.x));
+        } else if (t.seg === 'H'){
+          t.d += V * dt;
+          if (!t.held && t.d >= LH / 2){ t.held = true; t.d = LH / 2; t.wait = 1.1; $('flHu').classList.add('on'); }
+          if (t.d >= LH){ flash($('flC'), 360); bump(0); kill(t); return; }
+          put(t, H.getPointAtLength(t.d));
+        } else if (t.seg === 'X'){
+          t.d += V * dt;
+          if (t.d >= LX){
+            bump(2); kill(t);
+            // 停链：在途的全部清掉，整条线停住
+            toks.forEach(function(o){ if (!o.dead) kill(o); });
+            fig.classList.add('halt'); st.textContent = 'HALTED'; halted = 2.6; $('flHu').classList.remove('on');
+            return;
+          }
+          put(t, X.getPointAtLength(t.d));
         }
-        if (l.mode === 'main'){
-          if (l.d >= l.L){ l.d = -60 - Math.random() * 120; l.fl = false; l.run++; l.el.style.opacity = 0; return; }
-          put(l, l.p.getPointAtLength(l.d));
-        }
-      }
-      if (l.mode === 'halt'){
-        if (l.d >= HL){ l.hold = 1.4; return; }
-        put(l, hp.getPointAtLength(l.d));
-      }
-    });
+      });
+      toks = toks.filter(function(t){ return !t.dead; });
+    }
     if (on) raf = requestAnimationFrame(frame);
   }
   function start(){ if (on || RM) return; on = true; last = 0; raf = requestAnimationFrame(frame); }
   function stop(){ on = false; cancelAnimationFrame(raf); }
-  if (RM){ lanes.forEach(function(l){ l.el.style.opacity = 0; l.gEl.classList.add('p'); }); return; }
+  if (RM) return;
   if ('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){ es.forEach(function(e){ e.isIntersecting ? start() : stop(); }); }).observe(fig);
+    new IntersectionObserver(function(es){ es.forEach(function(e){ e.isIntersecting && !document.hidden ? start() : stop(); }); }).observe(fig);
   } else start();
   document.addEventListener('visibilitychange', function(){ document.hidden ? stop() : start(); });
 })();
