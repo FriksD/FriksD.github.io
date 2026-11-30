@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>外卖运营Agent｜钟紫晔</title>
+<meta name="description" content="外卖运营Agent：美团商家后台AI运营。">
+<meta name="theme-color" content="#1E3AE0">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-name" href="index.html">钟紫晔</a>
+    <nav class="nav-links" aria-label="页面导航"><a href="index.html#work">作品</a><a href="about.html">经历</a><a href="#contact">联系</a></nav>
+  </div>
+</header>
+<main id="top">
+<section class="sec proj" id="p2">
+  <header class="band band-wm">
+    <div class="wrap">
+      <nav class="pj" aria-label="项目"><a href="fangcun.html">方寸故事</a><a href="waimai.html" aria-current="page">外卖Agent</a><a href="interview.html">采访翻译</a><a href="rag.html">RAG问答</a></nav>
+      <div class="p-kicker"><span class="tag live">小规模落地在用</span><span class="tag">与美团在职业务经理合作</span></div>
+      <h1 class="p-title">外卖运营Agent</h1>
+      <p class="p-sub">美团商家后台AI自动化运营：浏览器插件加大模型</p>
+          <dl class="spec"><div><dt>角色</dt><dd>方案设计和开发</dd></div><div><dt>合作</dt><dd>美团在职业务经理</dd></div><div><dt>技术栈</dt><dd>Edge插件、Node.js、大模型工具调用</dd></div><div><dt>状态</dt><dd>小规模落地</dd></div></dl>
+      <div class="motif" data-m="strip" aria-hidden="true"></div>
+    </div>
+  </header>
+  <div class="wrap">
+
+    <div class="blk">
+      <h3>要解决什么问题</h3>
+      <div class="prose">
+        <p>外卖代运营靠人盯后台：调配送费、改满减、买推广，都要结合天气、周环比这些数据判断。人工一人最多管15到20家店。</p>
+        <p>初衷是借助AI管到50家以上。合作的业务经理提供商家和代运营渠道。难点不在“能不能点按钮”，而在改错了会让商家直接亏钱。</p>
+      </div>
+    </div>
+
+    <div class="blk wide">
+      <h3>动效演示</h3>
+      <div class="ctrl" data-for="pipe2">
+        <button type="button" data-play="ok">正常跑一遍</button>
+        <button type="button" class="f" data-play="fault">演示回读不一致</button>
+        <span class="st" aria-live="polite"></span>
+      </div>
+      <div class="demo">
+        <div>
+          <p class="cap">界面还原：大脑工作台的一天条带和诊断结论、运营助手的确认卡片、插件侧边栏状态。门店和数字都是虚构的。</p>
+          <div class="win wm" id="ui2">
+            <div class="wm-top"><b>外卖运营助手</b><span class="mock">模拟数据</span><nav><span class="on">门店总览</span><span>操作记录</span><span>方法论蒸馏</span></nav></div>
+            <div class="wm-body">
+              <div class="wm-card">
+                <div class="wm-h">大脑：示例·川味小馆（虚构）<small>每格10分钟一轮</small></div>
+                <div class="strip" id="strip"></div>
+                <div class="strip-ax"><span>10点</span><span>12点</span><span>14点</span><span>16点</span></div>
+                <div class="verdict" id="verdict">
+                  <span class="vchip">转人工</span><span style="color:#5F6B78;font-size:12px">11:20</span>
+                  <h5>午市前曝光比上周同期低15%，12点起有雨：建议减配3→4元、出价0.8→0.9元、预算150→200元，等运营确认</h5>
+                  <p>读了这些知识：weather-timing、diagnose、delivery-fee、cpc-promotion</p>
+                </div>
+              </div>
+              <div class="wm-card">
+                <div class="wm-h">待处理的建议<small id="sg-note">—</small></div>
+                <div class="sg" id="sg"></div>
+                <div class="cf" id="cf">
+                  <table><tr><th>项目</th><th>现在</th><th>改成</th></tr><tbody id="cf-diff"></tbody></table>
+                  <div class="q">为什么改？<small>（必填一项）</small></div>
+                  <div class="tags" id="cf-tags"><span>午高峰前加量</span><span>天气</span><span>曝光下降</span><span>推广预算快用完</span><span>商家要求</span></div>
+                  <div class="why" id="cf-why"></div>
+                  <div class="cf-bar"><button class="redbtn" id="cf-btn" tabindex="-1">确认修改后台</button><small id="cf-id">编号int-7f3a21c9</small></div>
+                  <div class="res" id="cf-res"></div>
+                </div>
+              </div>
+              <div class="ext"><b>商家浏览器工具</b><span class="s">已连接</span><code id="ext-run">正在执行 —</code><span class="a">允许自动化</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">流水线：大脑和运营助手共用同一条执行链，工具红线对两边都生效。</p>
+          <div class="pipe" id="pipe2"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>我负责什么和关键决定</h3>
+      <div class="prose"><p>整体方案和开发：浏览器插件（Edge MV3）、本机工具服务、每10分钟跑一轮的大脑Agent、给运营用的多店控制台。重点是把“哪些事AI能做、哪些必须人确认”落成代码。</p></div>
+      <div class="cols" style="margin-top:20px">
+        <div>
+          <h4>知识分四层</h4>
+          <ul class="pts">
+            <li>红线写进代码：门店未开写入、金额上限、门店不匹配、自营销协议从不代勾，模型说什么都绕不过。</li>
+            <li>计算交给公式：周环比、入店率、下单率、改完一天最多花多少，由代码算好再给模型。</li>
+            <li>诊断树写进Skill：按“一量三率”逐层排查，模型需要时才<code>load_skill</code>读正文。</li>
+            <li>经验沉淀成案例库：每次人工修改留下当时数据、理由和1小时、3小时后的效果。</li>
+          </ul>
+        </div>
+        <div>
+          <h4>关键决定</h4>
+          <ul class="pts guard">
+            <li>两个入口，一条执行链：大脑和运营助手都只能通过工具服务写后台。</li>
+            <li>预览和执行用intentId绑定：30分钟内、同门店、同工具、参数完全一致才放行。</li>
+            <li>写完必须独立回读。结果不明时绝不换编号重提，当天冻结这个对象。</li>
+            <li>大脑默认影子模式：它发出的执行都会被代码改成预览，只给建议。</li>
+            <li>金额一律传绝对目标值，单位是分，不传“加1元”这种相对量。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>实际效果</h3>
+      <div class="prose">
+        <p>目前小规模落地在用，直接对接商家，价格约500到800元/月；传统人工代运营一般是1000到2000元/月。</p>
+        <p>后续打算把工具打包卖给代运营公司，按订阅收费。</p>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>最有代表性的失败和解决方案</h3>
+      <p class="fail-h">从“全面替代代运营”退到“辅助代运营”</p>
+      <dl class="fail">
+        <div><dt>最初的目标</dt><dd>大脑Agent每10分钟自主决策，全面替代人工代运营。</dd></div>
+        <div class="bad"><dt>实测发现</dt><dd>模拟里跑通了，但经验性判断不好复刻，判断失误会让商家亏钱，一直卡在“敢不敢让它真改后台”。</dd></div>
+        <div class="fix wide"><dt>解决</dt><dd>降级为辅助代运营：AI负责读数据、诊断和建议，花钱、改价这类不可逆操作必须人工确认后执行。执行工具链和红线一行没动，只是把“改不改”交回给人；人的每次决定都留下理由和效果，蒸馏成方法论草稿，人工审核后进知识库，作为以后让大脑接手的教材。</dd></div>
+      </dl>
+    </div>
+
+    <div class="blk">
+      <h3>演示视频和仓库</h3>
+      <div class="links"><span class="ph">［演示录屏：待填］</span></div>
+    </div>
+  
+    <a class="next" href="interview.html"><small>下一个项目</small><b>采访翻译</b><span>CS赛事采访AI翻译工作流</span></a>
+  </div>
+</section>
+</main>
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <h2>联系我</h2>
+    <p class="lead">想聊聊某个系统的细节，或者有合作的想法，欢迎联系。</p>
+    <div class="contact">
+      <a href="https://github.com/FriksD" target="_blank" rel="noopener"><span>GitHub</span><b>github.com/FriksD</b></a>
+      <div><span>邮箱</span><b>［邮箱：待填］</b></div>
+      <div><span>微信</span><b>［微信：待填］</b></div>
+    </div>
+    <div class="bot"><span>钟紫晔，2026</span><span>演示里的界面和数据都是虚构的</span></div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+var $=PF.$, esc=PF.esc, RM=PF.RM, Pipe=PF.Pipe, wire=PF.wire;
+/* ───────── 项目二：外卖Agent ───────── */
+(function(){
+  var strip = $('strip');
+  var pattern = {4:'wait', 8:'escalate', 15:'act', 19:'act', 22:'act', 25:'skipped', 26:'skipped'};
+  for (var k = 0; k < 36; k++){ var c = document.createElement('span'); c.className = 'cell'; strip.appendChild(c); }
+  var cells = strip.children;
+  function lightTo(n){ for (var k = 0; k < 36; k++){ cells[k].className = 'cell' + (k <= n ? ' ' + (pattern[k] || 'no_op') : '') + (k === n ? ' cur' : ''); } }
+  var SG = {
+    s1:{t:'减配送费 3元 → 4元', d:'每单多补1元，今天预计多花约60元'},
+    s2:{t:'满减第一档 满25减3 → 满25减4', d:'拉低门槛单的价格敏感流失'},
+    s3:{t:'推广日预算 150元 → 200元，出价 0.8 → 0.9元', d:'今天最多多花50元；预算200元 ≤ 工具上限300元'},
+    s4:{t:'关外部渠道（示例·暖胃粥铺）', d:'运营在助手里确认后执行'}
+  };
+  function renderSG(list){
+    $('sg').innerHTML = list.map(function(r){
+      return '<div class="sg-row' + (r.focus ? ' focus' : '') + '" id="sg-' + r.id + '"><b>' + esc(SG[r.id].t) + '</b><span class="badge ' + (r.cls || '') + '">' + esc(r.b) + '</span><span class="d">' + esc(r.note || SG[r.id].d) + '</span></div>';
+    }).join('');
+  }
+  function badge(id, txt, cls, note){
+    var row = $('sg-' + id); if (!row) return;
+    var b = row.querySelector('.badge'); b.textContent = txt; b.className = 'badge ' + (cls || '');
+    if (note) row.querySelector('.d').textContent = note;
+  }
+  function focus(id){ var rows = $('sg').children; for (var k = 0; k < rows.length; k++) rows[k].classList.toggle('focus', rows[k].id === 'sg-' + id); }
+  function cf(on, diff, id){
+    $('cf').classList.toggle('on', on);
+    if (!on) return;
+    $('cf-diff').innerHTML = diff.map(function(d){ return '<tr><td>' + d[0] + '</td><td>' + d[1] + '</td><td><b>' + d[2] + '</b></td></tr>'; }).join('');
+    $('cf-id').textContent = '编号' + id;
+    var tags = $('cf-tags').children; for (var k = 0; k < tags.length; k++) tags[k].classList.remove('on');
+    $('cf-why').textContent = ''; $('cf-res').className = 'res'; $('cf-res').textContent = '';
+  }
+  function tag(i){ $('cf-tags').children[i].classList.add('on'); }
+  function press(){ var b = $('cf-btn'); b.classList.add('press'); setTimeout(function(){ b.classList.remove('press'); }, 220); }
+  function res(cls, txt){ var r = $('cf-res'); r.className = 'res ' + cls; r.textContent = txt; }
+  function ext(s){ $('ext-run').textContent = '正在执行 ' + s; }
+  function note(s){ $('sg-note').textContent = s; }
+
+  var nodes = [
+    {id:'read', name:'读取后台数据', sub:'代码读取，不调用模型',
+      i:'营业状态、今日指标、同时刻对比、每日简报、未来6小时天气、活动、跟岗发现的人工改动、今天的修改用量', o:'一份感知JSON',
+      g:'服务连不上、浏览器没连、侧边栏关了“允许自动化”、不营业，这一轮都不唤醒模型、不花token，只发“需要人工”。'},
+    {id:'diag', name:'结合天气和周环比诊断', sub:'模型',
+      i:'感知JSON，含昨天同一时刻、上周同天同一时刻的对比', o:'曝光周环比−14.9%，12点起降雨概率70%，出价0.8元低于同行均价0.95元',
+      g:'系统提示按“不变的在前”拼接：SOUL、运行规则、skill目录、门店画像、记忆，方便提示缓存。'},
+    {id:'skill', name:'按Skill和诊断树出建议', sub:'渐进加载：用到才读正文',
+      i:'skill目录（只有名字和一句话描述）、本店参数表', o:'结论四选一：不动、调整、观望、转人工，附具体建议',
+      g:'每轮最多10次工具调用；本店数字优先读参数表，任何数字不能超过限额文件。'},
+    {id:'guard', gate:true, name:'红线检查', sub:'两层，代码强制',
+      i:'每条建议先做一次预览，拿到现在值和目标值', o:'放行，或带原因码拦下',
+      g:'大脑限额：单次幅度、提交间隔、当天次数、冻结对象、禁用工具。工具红线：门店未开写入、金额超过本店上限、门店不匹配、自营销协议从不代勾。提示词绕不过这两层。'},
+    {id:'human', gate:true, name:'人工确认', sub:'花钱、改价必须人点',
+      i:'预览出的“现在 → 改成”', o:'带理由标签的确认',
+      g:'先预览，再选原因标签或写一句理由，最后点确认。执行必须对应30分钟内、同门店、同工具、参数完全一致、还没执行过的那次预览。'},
+    {id:'exec', name:'插件执行写入', sub:'在已登录的后台标签页里填表',
+      i:'intentId绑定的执行请求', o:'平台的结果弹窗或页面跳转',
+      g:'只在对应门店的编辑页填写；同一入口3次不前进、或20秒找不到入口就算失败，返回导航轨迹和截图。'},
+    {id:'readback', gate:true, name:'回读核对', sub:'写完必须独立再读一次',
+      i:'提交后的后台页面', o:'一致、待平台生效、回读不一致、结果不明四种',
+      g:'回读不一致或结果不明：当天冻结这个对象，同一编号不再提交，转人工；绝不换编号重提。'},
+    {id:'log', name:'记录和效果复盘', sub:'操作记录、效果快照、方法论蒸馏',
+      i:'当时数据、参数、理由、回读结果', o:'只追加的操作记录，改完1小时和3小时的效果，方法论草稿',
+      g:'方法论草稿要人工审核后才能进知识库。'}
+  ];
+  var ok = [
+    {n:'read', s:'run', f:function(){ ext('merchantMetrics.read'); lightTo(3); note('读取中'); }, t:600},
+    {f:function(){ lightTo(7); ext('weather.read'); }, t:500},
+    {n:'read', s:'ok', c:'感知就绪', t:300},
+    {n:'diag', s:'run', f:function(){ ext('cpcPromotion.read'); }, t:800},
+    {n:'diag', s:'ok', c:'曝光周环比−14.9%', t:400},
+    {n:'skill', s:'run', c:'load_skill×2', f:function(){ ext('—'); }, t:900},
+    {n:'skill', s:'ok', c:'转人工', f:function(){ lightTo(8); $('verdict').classList.add('on'); renderSG([{id:'s1', b:'待确认', cls:'warn'}, {id:'s2', b:'待确认', cls:'warn'}, {id:'s3', b:'待确认', cls:'warn'}]); note('3条'); }, t:900},
+    {n:'guard', s:'run', t:700},
+    {f:function(){ badge('s2', '被拦下', 'danger', '满减30分钟前刚被人工改过，间隔不够（brain_interval）'); }, t:700},
+    {n:'guard', s:'pass', c:'通过2，拦下1', f:function(){ badge('s1', '预览通过', 'ok'); badge('s3', '预览通过', 'ok'); }, t:600},
+    {n:'human', s:'wait', c:'等运营确认', f:function(){ focus('s3'); cf(true, [['日预算','150元','200元'],['出价','0.8元','0.9元']], 'int-7f3a21c9'); }, t:800},
+    {f:function(){ tag(0); }, t:450},
+    {f:function(){ tag(1); }, t:450},
+    {f:function(){ $('cf-why').textContent = '11点曝光比上周同期低15%，12点后下雨，加预算抢午高峰'; }, t:800},
+    {f:function(){ press(); }, t:400},
+    {n:'human', s:'pass', c:'已确认', t:300},
+    {n:'exec', s:'run', f:function(){ ext('cpcPromotion.setBudget'); }, t:900},
+    {f:function(){ ext('cpcPromotion.setBid'); }, t:600},
+    {n:'exec', s:'ok', c:'已提交', t:300},
+    {n:'readback', s:'run', t:600},
+    {n:'readback', s:'pass', c:'回读一致', f:function(){ badge('s3', '已执行', 'ok', '运营A确认，理由：午高峰前加量、天气'); res('good', '已提交，回读核对一致。'); ext('—'); }, t:700},
+    {n:'log', s:'ok', c:'1小时后曝光+22%', f:function(){ lightTo(15); note('12:30复查'); }, t:300}
+  ];
+  var fault = [
+    {n:'read', s:'ok', c:'感知就绪', f:function(){ lightTo(8); }, t:200},
+    {n:'diag', s:'ok', c:'诊断完成', t:180},
+    {n:'skill', s:'ok', c:'建议已出', f:function(){ $('verdict').classList.add('on'); renderSG([{id:'s3', b:'已执行', cls:'ok'}, {id:'s4', b:'预览通过', cls:'ok', focus:true}]); note('2条'); }, t:200},
+    {n:'guard', s:'pass', c:'通过', t:300},
+    {n:'human', s:'wait', c:'等运营确认', f:function(){ cf(true, [['外部渠道','开','关']], 'int-0a6d5f13'); }, t:700},
+    {f:function(){ tag(4); $('cf-why').textContent = '商家要求关掉外部渠道'; }, t:700},
+    {f:function(){ press(); }, t:350},
+    {n:'human', s:'pass', c:'已确认', t:300},
+    {n:'exec', s:'run', f:function(){ ext('cpcPromotion.setExternalChannels'); }, t:1000},
+    {n:'exec', s:'ok', c:'已提交', t:300},
+    {n:'readback', s:'run', t:800},
+    {n:'readback', s:'halt', c:'回读不一致', b:'提交了，但回读仍是开启。当天冻结这个对象，同一编号不再提交，不重新预览；转人工到后台核对，第二天自动解冻。', f:function(){ badge('s4', '回读不一致', 'danger', '已冻结这个对象到明天，请到后台人工核对'); res('bad', '提交了，但回读和目标不一致。请到后台人工核对，不要再提交。'); ext('—'); }, t:300}
+  ];
+  var p = new Pipe($('pipe2'), {nodes:nodes, scen:{ok:ok, fault:fault}, reset:function(){
+    lightTo(-1); $('verdict').classList.remove('on'); $('sg').innerHTML = '<div class="sg-row"><span class="d" style="grid-column:1/-1">暂无建议，大脑每10分钟跑一轮</span></div>'; note('—'); cf(false); ext('—');
+  }});
+  p.reset();
+  wire(p, '.ctrl[data-for="pipe2"]');
+})();
+
+
+})();
+</script>
+</body>
+</html>

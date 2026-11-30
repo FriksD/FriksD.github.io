@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RAG知识库｜钟紫晔</title>
+<meta name="description" content="RAG知识库问答：课程材料的检索问答系统，回答能回到原文核对。">
+<meta name="theme-color" content="#1E3AE0">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-name" href="index.html">钟紫晔</a>
+    <nav class="nav-links" aria-label="页面导航"><a href="index.html#work">作品</a><a href="about.html">经历</a><a href="#contact">联系</a></nav>
+  </div>
+</header>
+<main id="top">
+<section class="sec proj" id="p4">
+  <header class="band band-rag">
+    <div class="wrap">
+      <nav class="pj" aria-label="项目"><a href="fangcun.html">方寸故事</a><a href="waimai.html">外卖Agent</a><a href="interview.html">采访翻译</a><a href="rag.html" aria-current="page">RAG问答</a></nav>
+      <div class="p-kicker"><span class="tag">毕业设计</span><span class="tag">前后端分离</span></div>
+      <h1 class="p-title">RAG知识库问答</h1>
+      <p class="p-sub">课程材料的检索问答：教师上传材料，学生提问，回答能回到原文核对</p>
+      <dl class="spec"><div><dt>角色</dt><dd>毕业设计，独立完成</dd></div><div><dt>后端</dt><dd>FastAPI、PostgreSQL、Chroma</dd></div><div><dt>前端</dt><dd>React、TypeScript、Vite</dd></div><div><dt>检索</dt><dd>Query改写、RRF融合、LLM重排</dd></div></dl>
+      <div class="motif" data-m="lines" aria-hidden="true"></div>
+    </div>
+  </header>
+  <div class="wrap">
+
+    <div class="blk">
+      <h3>要解决什么问题</h3>
+      <div class="prose">
+        <p>教师把课程材料放进班级知识库，学生围绕这些材料提问。直接问大模型，答案说不清出自哪里，学生没法核对，教师也不知道它是不是在编。</p>
+        <p>我要的是：回答只从本班材料里找依据，每条依据都能点回原文对应的那一段；材料上传后处理到哪一步，界面上看得见。</p>
+      </div>
+    </div>
+
+    <div class="blk wide">
+      <h3>动效演示</h3>
+      <div class="ctrl" data-for="pipe4">
+        <button type="button" data-play="ok">正常跑一遍</button>
+        <button type="button" class="f" data-play="fault">演示空召回</button>
+        <span class="st" aria-live="polite"></span>
+      </div>
+      <div class="demo">
+        <div>
+          <p class="cap">界面还原：学习工作台的文档库、原文和问答区，按项目前端的设计规范绘制。材料和问答都是虚构的。</p>
+          <div class="win rg" id="ui4">
+            <div class="rg-top"><span class="rg-logo"></span><b>智能学习助手</b><div class="rg-tabs"><span class="on">智能问答</span><span>练习测验</span><span>知识图谱</span></div></div>
+            <div class="rg-body">
+              <div class="rg-pane">
+                <div class="rg-ph">文档库<small>校园植物观察（虚构）</small></div>
+                <ul class="rg-files" id="rg-files"></ul>
+              </div>
+              <div class="rg-pane">
+                <div class="rg-ph"><span id="rg-fname">盆栽浇水笔记.txt</span><small>原文</small></div>
+                <div class="rg-reader" id="rg-reader"><p><mark id="rg-m1">浇水前先摸表土。如果表土仍湿，先不要浇水，等表土干了再检查。</mark></p><p><mark id="rg-m2">浇水后把托盘里的积水倒掉。保持盆底通风可以减少长时间积水。</mark></p></div>
+              </div>
+              <div class="rg-pane rg-chatwrap">
+                <div class="rg-ph">AI助手<small>问答</small></div>
+                <div class="rg-chat" id="rg-chat"></div>
+                <div class="rg-in"><span>Enter发送，Shift+Enter换行</span><i></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">流水线：上半段是材料入库，下半段是一次问答。参数取自源码默认值。</p>
+          <div class="pipe" id="pipe4"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>系统怎么搭的</h3>
+      <div class="arch">
+        <div><b>前端</b><span>React工作台，文档库、原文和问答并排；另有管理员入口管理班级和知识库。</span></div>
+        <div><b>后端</b><span>FastAPI。上传走REST，由后台任务解析、提取章节和知识点、切块、向量化；问答用SSE返回。</span></div>
+        <div><b>存储</b><span>PostgreSQL存用户、班级、材料、章节和会话；Chroma按知识库分集合存向量。</span></div>
+        <div><b>检索</b><span>按材料范围过滤，条件满足时改写Query，多路向量召回用RRF融合，候选足够时交给LLM重排。</span></div>
+        <div><b>生成</b><span>先发来源片段，再流式输出回答；点来源卡按字符偏移高亮原文。</span></div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>我负责什么和关键决定</h3>
+      <div class="prose"><p>毕业设计，前后端分离。后端约8300行Python。</p></div>
+      <ul class="pts" style="margin-top:14px">
+        <li>知识库按班级组织，上传和管理接口检查角色与班级关系，教师只能动自己班的材料。</li>
+        <li>切块沿章节、段落、句子边界走，目标720字符、上限920、重叠约120；每块记下起止偏移和标题路径，前端靠偏移定位原文。</li>
+        <li>一个问题改写成最多3条不同说法，原问题排第一；每条分别向量召回，同一块按名次用RRF（常数60）合并。</li>
+        <li>候选多于5条才调用LLM重排：0到10打分，低于3分的丢掉，最多留5条；打分解析失败就沿用原顺序，不让重排把链路弄断。</li>
+        <li>入库拆成准备、解析、分析、保存、向量化几个阶段写进度，前端每1.5秒轮询，教师能看到卡在哪一步。</li>
+      </ul>
+    </div>
+
+    <div class="blk">
+      <h3>实际效果</h3>
+      <div class="nums">
+        <div class="num"><b>3<small>种</small></b><span>支持PDF、TXT、DOCX，PDF可选直接读文字或OCR</span></div>
+        <div class="num"><b>5<small>段</small></b><span>入库进度阶段，前端可见</span></div>
+        <div class="num"><b>59<small>条</small></b><span>后端接口</span></div>
+      </div>
+      <p class="note" style="margin-top:12px">没有做系统评测：没有评测集，也没有召回率、准确率之类的数据。</p>
+    </div>
+
+    <div class="blk">
+      <h3>已知问题和下一步</h3>
+      <p class="fail-h">空召回时仍然调用模型</p>
+      <dl class="fail">
+        <div class="bad"><dt>现状</dt><dd>4条Query都没召回片段时，后端仍带空资料调用模型，前端只是隐藏来源区。模型会给出一段“通用建议”，学生分不清哪些来自材料。</dd></div>
+        <div class="fix"><dt>应该怎么改</dt><dd>召回为空时不调用模型，直接回答“材料里没有找到”，并提示换个问法或换知识库。</dd></div>
+        <div class="wide"><dt>其他没做完的</dt><dd>回答生成后没有校验引用是否真的支持结论；向量距离没有设阈值；BM25关键词检索写了但没接进主链路；删除知识库时没有清理对应的向量集合；没有评测集，改检索参数时无法对比效果。</dd></div>
+      </dl>
+    </div>
+
+    <div class="blk">
+      <h3>演示视频和仓库</h3>
+      <div class="links"><span class="ph">［演示视频：待填］</span><span class="ph">［仓库链接：待填］</span></div>
+    </div>
+
+    <a class="next" href="fangcun.html"><small>下一个项目</small><b>方寸故事</b><span>长篇网文全自动生产流水线</span></a>
+  </div>
+</section>
+</main>
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <h2>联系我</h2>
+    <p class="lead">想聊聊某个系统的细节，或者有合作的想法，欢迎联系。</p>
+    <div class="contact">
+      <a href="https://github.com/FriksD" target="_blank" rel="noopener"><span>GitHub</span><b>github.com/FriksD</b></a>
+      <div><span>邮箱</span><b>［邮箱：待填］</b></div>
+      <div><span>微信</span><b>［微信：待填］</b></div>
+    </div>
+    <div class="bot"><span>钟紫晔，2026</span><span>演示里的界面和数据都是虚构的</span></div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+var $=PF.$, esc=PF.esc, RM=PF.RM, Pipe=PF.Pipe, wire=PF.wire;
+/* ───────── 项目四：RAG知识库 ───────── */
+(function(){
+  var files = $('rg-files'), chat = $('rg-chat');
+  var F0 = [['盆栽浇水笔记.txt','已完成'],['光照观察记录.txt','已完成']];
+  function renderFiles(extra){
+    var h = F0.map(function(f, i){ return '<li class="rg-file' + (i === 0 ? ' on' : '') + '"><b>' + f[0] + '</b><span class="rg-st">' + f[1] + '</span></li>'; }).join('');
+    if (extra) h += '<li class="rg-file ing" id="rg-new"><b>花盆排水说明.txt</b><span class="rg-st" id="rg-nst">等待后台任务开始</span><span class="rg-pg"><i id="rg-npg"></i></span></li>';
+    files.innerHTML = h;
+  }
+  function prog(pct, msg, done, err){
+    var li = $('rg-new'); if (!li) return;
+    $('rg-npg').style.width = pct + '%';
+    $('rg-nst').textContent = done ? '已完成' : (err ? msg : msg + '　' + pct + '%');
+    li.className = 'rg-file' + (done ? '' : err ? ' err' : ' ing');
+  }
+  function empty(){ chat.innerHTML = '<div class="rg-empty">有什么问题尽管问吧</div>'; }
+  function add(html){ var e = chat.querySelector('.rg-empty'); if (e) e.remove(); var d = document.createElement('div'); d.innerHTML = html; var n = d.firstChild; chat.appendChild(n); return n; }
+  function hl(on){ $('rg-m1').classList.toggle('hl', on); }
+  var stream = 0;
+  function type(el, txt, cb){
+    var my = ++stream, i = 0; el.classList.add('cur');
+    (function step(){
+      if (my !== stream) return;
+      i += RM ? txt.length : 2; el.textContent = txt.slice(0, i);
+      if (i < txt.length) setTimeout(step, 45); else { el.classList.remove('cur'); if (cb) cb(); }
+    })();
+  }
+  var SRC = [
+    ['盆栽浇水笔记.txt','浇水前先摸表土。如果表土仍湿，先不要浇水，等表土干了再检查。','100%'],
+    ['盆栽浇水笔记.txt','浇水后把托盘里的积水倒掉。保持盆底通风可以减少长时间积水。','90%'],
+    ['花盆排水说明.txt','盆底应有排水孔。浇水后观察托盘，确认多余的水能够排出。','80%'],
+    ['花盆排水说明.txt','盆土板结时可以更换疏松的基质，并用原来的花盆做对照观察。','20%'],
+    ['光照观察记录.txt','阴雨天把盆栽放在有散射光的位置，减少频繁移动。','20%'],
+    ['光照观察记录.txt','记录叶片朝向和斑点的位置。观察位置保持固定，方便比较变化。','10%']
+  ];
+  var srcBox;
+  function sources(n, scored){
+    if (!srcBox) srcBox = add('<div class="rg-srcs"><small>参考来源（点击高亮原文）</small></div>');
+    srcBox.querySelectorAll('.rg-src').forEach(function(e){ e.remove(); });
+    SRC.slice(0, n).forEach(function(s, i){
+      var d = document.createElement('div');
+      d.className = 'rg-src' + (scored && i >= 3 ? ' drop' : '');
+      d.innerHTML = '<div><span>' + s[0] + '</span><em>' + (scored ? s[2] : '候选' + (i + 1)) + '</em></div><p>' + s[1] + '</p>';
+      srcBox.appendChild(d);
+    });
+  }
+  function keep3(){ srcBox.querySelectorAll('.rg-src.drop').forEach(function(e){ e.remove(); }); }
+  var Q1 = '给盆栽浇水前后应该检查什么？', Q2 = '补充记录里有浇水频率吗？';
+  var QS1 = ['盆土湿润时要不要继续浇水？','花盆排水孔和托盘怎么检查？','盆栽浇水步骤和积水处理'];
+  var QS2 = ['园艺观察记录是否说明浇水频率？','盆栽浇水的间隔安排','浇水频率有哪些记录？'];
+  var A1 = '先摸一下表土。笔记里写着“如果表土仍湿，先不要浇水”，等表土干了再检查。浇水后确认盆底排水孔畅通，并倒掉托盘里的积水。';
+  var A2 = '当前没有召回资料片段，无法从资料确认浇水频率。一般可先观察表土干湿，再结合盆栽品种判断。';
+  var qrow;
+  function queries(q, list, n){
+    if (!qrow) qrow = add('<div class="rg-q"></div>');
+    qrow.innerHTML = ['<span>' + q + '</span>'].concat(list.slice(0, n).map(function(s){ return '<span>' + s + '</span>'; })).join('');
+  }
+  var ans;
+
+  var nodes = [
+    {id:'up', gate:true, name:'上传材料', sub:'教师上传到班级知识库',
+      i:'知识库、文件、PDF解析方式', o:'一条处理中的材料记录，后台任务排队',
+      g:'登录教师须属于该班级，管理员可操作；只收PDF、TXT、DOCX，其他类型直接返回400，不建记录。'},
+    {id:'parse', name:'解析', sub:'pypdf、python-docx，可选OCR',
+      i:'临时文件', o:'全文、摘要、目录和章节线索',
+      g:'PDF自动模式下OCR服务出错就退回直接读文字；强制OCR失败则材料进入失败状态，前端显示错误。'},
+    {id:'chunk', name:'章节与切块', sub:'沿章节、段落、句子边界',
+      i:'全文、章节结构', o:'带起止偏移和标题路径的块、知识点',
+      g:'目标720字符、上限920、重叠约120；章节识别不出时以全文作一章；知识点抽取失败改用规则。'},
+    {id:'embed', name:'向量化入库', sub:'每16块一批，按知识库分集合',
+      i:'块文本和元数据', o:'Chroma里的向量，材料状态变为完成',
+      g:'空块跳过；向量化或写入出错就把材料记为失败。前端每1.5秒轮询进度。'},
+    {id:'rewrite', name:'Query改写', sub:'同一问题换几种说法',
+      i:'学生的问题', o:'原问题加最多3条改写',
+      g:'只在没有章节、知识点筛选且问题不超过80字时改写；改写出错就只查原问题。'},
+    {id:'recall', gate:true, name:'向量召回与RRF', sub:'每条Query各召回一次再融合',
+      i:'Query列表、知识库和材料范围', o:'按RRF分数排好的候选片段',
+      g:'按知识库选集合，按材料、章节过滤；同一块按材料、章节、偏移合并，RRF常数60。召回为空时当前实现仍继续生成，这是已知问题。'},
+    {id:'rerank', gate:true, name:'LLM重排', sub:'候选多于5条才调用',
+      i:'原问题、候选片段', o:'最多5条片段',
+      g:'模型给每条打0到10分，换算后低于0.3的丢掉；全部低分时保留最高的1条；打分解析失败沿用原顺序。'},
+    {id:'gen', name:'生成和引用', sub:'先发来源，再流式输出',
+      i:'来源片段、对话历史、问题', o:'SSE的来源事件和回答增量，保存进会话',
+      g:'提示词要求用原文关键句支持回答。点来源卡按字符偏移高亮原文；生成中断时推送错误。'}
+  ];
+  var ok = [
+    {n:'up', s:'run', f:function(){ renderFiles(true); }, t:700},
+    {n:'up', s:'pass', c:'TXT通过', t:350},
+    {n:'parse', s:'run', f:function(){ prog(5, '准备读取文件'); }, t:600},
+    {n:'parse', s:'ok', c:'解析完成', f:function(){ prog(45, '文档解析完成'); }, t:450},
+    {n:'chunk', s:'run', f:function(){ prog(72, '文档分析完成'); }, t:650},
+    {n:'chunk', s:'ok', c:'2个分块', f:function(){ prog(82, '共2个分块待入库'); }, t:450},
+    {n:'embed', s:'run', f:function(){ prog(89, '向量化中1/2'); }, t:800},
+    {n:'embed', s:'ok', c:'已入库', f:function(){ prog(100, '', true); }, t:700},
+    {f:function(){ add('<div class="rg-u">' + Q1 + '</div>'); }, t:500},
+    {n:'rewrite', s:'run', f:function(){ queries(Q1, QS1, 0); }, t:400},
+    {f:function(){ queries(Q1, QS1, 1); }, t:280},
+    {f:function(){ queries(Q1, QS1, 2); }, t:280},
+    {n:'rewrite', s:'ok', c:'4条Query', f:function(){ queries(Q1, QS1, 3); }, t:400},
+    {n:'recall', s:'run', t:600},
+    {n:'recall', s:'pass', c:'候选6条', f:function(){ sources(6, false); }, t:900},
+    {n:'rerank', s:'run', t:700},
+    {f:function(){ sources(6, true); }, t:1000},
+    {n:'rerank', s:'pass', c:'保留3条', f:function(){ keep3(); }, t:500},
+    {n:'gen', s:'run', c:'流式输出', f:function(){ ans = add('<div class="rg-a"></div>'); chat.insertBefore(ans, srcBox); type(ans, A1); }, t:2600},
+    {n:'gen', s:'ok', c:'已回答', f:function(){ var c = srcBox.querySelector('.rg-src'); c.classList.add('on'); hl(true); }, t:300}
+  ];
+  var fault = [
+    {n:'up', s:'pass', c:'已入库', f:function(){ renderFiles(true); prog(100, '', true); }, t:120},
+    {n:'parse', s:'ok', c:'已入库', t:120},
+    {n:'chunk', s:'ok', c:'已入库', t:120},
+    {n:'embed', s:'ok', c:'已入库', t:300},
+    {f:function(){ add('<div class="rg-u">' + Q2 + '</div>'); }, t:500},
+    {n:'rewrite', s:'run', f:function(){ queries(Q2, QS2, 0); }, t:400},
+    {f:function(){ queries(Q2, QS2, 2); }, t:350},
+    {n:'rewrite', s:'ok', c:'4条Query', f:function(){ queries(Q2, QS2, 3); }, t:400},
+    {n:'recall', s:'run', t:900},
+    {n:'recall', s:'halt', c:'召回为空', b:'4条Query都没有召回片段。当前实现不会在这里停下：后端带着空资料继续调用模型，前端隐藏来源区，学生分不清回答是不是来自材料。应改为召回为空就不生成，直接回答“材料里没有找到”。', t:900},
+    {n:'gen', s:'block', c:'无来源仍生成', f:function(){ ans = add('<div class="rg-a"></div>'); type(ans, A2, function(){ var w = document.createElement('span'); w.className = 'warn'; w.textContent = '无引用'; ans.appendChild(w); }); }, t:300}
+  ];
+  var p = new Pipe($('pipe4'), {nodes:nodes, scen:{ok:ok, fault:fault}, reset:function(){
+    stream++; renderFiles(false); srcBox = null; qrow = null; empty(); hl(false);
+  }});
+  p.reset();
+  wire(p, '.ctrl[data-for="pipe4"]');
+})();
+
+})();
+</script>
+</body>
+</html>

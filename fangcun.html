@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>方寸故事｜钟紫晔</title>
+<meta name="description" content="方寸故事：长篇网文全自动生产流水线。">
+<meta name="theme-color" content="#1E3AE0">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-name" href="index.html">钟紫晔</a>
+    <nav class="nav-links" aria-label="页面导航"><a href="index.html#work">作品</a><a href="about.html">经历</a><a href="#contact">联系</a></nav>
+  </div>
+</header>
+<main id="top">
+<section class="sec proj" id="p1">
+  <header class="band band-fc">
+    <div class="wrap">
+      <nav class="pj" aria-label="项目"><a href="fangcun.html" aria-current="page">方寸故事</a><a href="waimai.html">外卖Agent</a><a href="interview.html">采访翻译</a><a href="rag.html">RAG问答</a></nav>
+      <div class="p-kicker"><span class="tag live">在用</span><span class="tag">2026.08起</span><span class="tag">个人独立开发</span><span class="tag">主项目</span></div>
+      <h1 class="p-title">方寸故事</h1>
+      <p class="p-sub">长篇网文全自动生产流水线</p>
+          <dl class="spec"><div><dt>角色</dt><dd>个人独立开发</dd></div><div><dt>周期</dt><dd>2026.08至今</dd></div><div><dt>技术栈</dt><dd>Python、FastAPI、React、SQLite</dd></div><div><dt>状态</dt><dd>在用</dd></div></dl>
+      <div class="motif" data-m="ticks" aria-hidden="true"></div>
+    </div>
+  </header>
+  <div class="wrap">
+
+    <div class="blk">
+      <h3>要解决什么问题</h3>
+      <div class="prose">
+        <p>一本长篇网文几十万字、上百章。从拆解参考作品、立项、写细纲和正文，到投稿、跟踪审核和收益，环节多、周期长，人工做不了几本。</p>
+        <p>我要的是一条能在无人值守下长期运行的链路，并且不出事故：不把半成品投出去，不重复投稿，端点故障时不空转烧钱，模型写坏的章节进不了正式稿。</p>
+      </div>
+    </div>
+
+    <div class="blk wide">
+      <h3>动效演示</h3>
+      <div class="ctrl" data-for="pipe1">
+        <button type="button" data-play="ok">正常跑一遍</button>
+        <button type="button" class="f" data-play="fault">演示熔断停链</button>
+        <span class="st" aria-live="polite"></span>
+      </div>
+      <div class="demo">
+        <div>
+          <p class="cap">界面还原：工作台的自动链卡片、任务进度和实时日志，按项目真实的设计规范绘制，数据为虚构。</p>
+          <div class="win fc" id="ui1">
+            <div class="fc-top">
+              <div class="fc-logo"><i></i><div><b>方寸故事</b><small>创作工作台</small></div></div>
+              <span class="fc-live" id="fc-live">1个任务进行中</span>
+            </div>
+            <div class="fc-body">
+              <div class="fc-card">
+                <div class="fc-row">
+                  <span class="fc-ttl">自动链<span class="fc-state idle" id="fc-state">等待补位</span></span>
+                  <span><button class="fc-btn pri hidden" id="fc-go" tabindex="-1">一键投稿</button><button class="fc-btn pri hidden" id="fc-cont" tabindex="-1">继续</button></span>
+                </div>
+                <div class="fc-proj" id="fc-proj">无人值守：保持2条活动链</div>
+                <div class="fc-steps" id="fc-steps"><span class="fc-step">开书</span><span class="fc-step">起书名</span><span class="fc-step">写到完</span><span class="fc-step">投稿</span></div>
+                <p class="fc-reason" id="fc-reason"></p>
+              </div>
+              <div class="fc-card">
+                <div class="fc-task">
+                  <span class="fc-chip" id="fc-chip">⚡</span>
+                  <span class="fc-tname"><b id="fc-act">—</b><span id="fc-obj">暂无任务</span></span>
+                  <span class="fc-tag" id="fc-tag">空闲</span>
+                </div>
+                <div class="fc-tracks">
+                  <div class="fc-tr"><span>细纲</span><span class="fc-bar ol"><i id="fc-b1"></i></span><span id="fc-t1">0/50</span></div>
+                  <div class="fc-tr"><span>正文</span><span class="fc-bar"><i id="fc-b2"></i></span><span id="fc-t2">0/50</span></div>
+                </div>
+                <div class="fc-tps" id="fc-tps">LLM速率 —</div>
+              </div>
+              <pre class="fc-log" id="fc-log" aria-label="任务日志"></pre>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">流水线：点任意一步，展开它的输入、输出和门禁。菱形是门禁。</p>
+          <div class="pipe" id="pipe1"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>系统怎么搭的</h3>
+      <div class="arch">
+        <div><b>工作台</b><span>FastAPI加React，只负责派发和监督，不生成任何内容。</span></div>
+        <div><b>CLI</b><span>唯一执行体。拆书、开书、写作、投稿、回收都是子命令，工作台起子进程调用。</span></div>
+        <div><b>状态机</b><span>任务终态钩子驱动：任务结束，编排器读<code>auto.json</code>决定下一步。服务重启后按磁盘现状断点续跑。</span></div>
+        <div><b><code>llm.py</code></b><span>统一管理多端点池：跨进程在飞租约选最闲端点，负责重试、熔断、分档路由和token记账。</span></div>
+        <div><b>文件系统</b><span>唯一事实源。拆书产物、大纲、正文都是文件；SQLite只存删了能重建的索引。</span></div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>我负责什么和关键决定</h3>
+      <div class="prose"><p>2026.08起个人独立开发，至今在用。代码大部分由AI编程助手实现（约5万行Python、2万行前端），我负责产品决策、流程设计、验收标准、提示词迭代、对照实验和线上故障处理。</p></div>
+      <div class="cols" style="margin-top:20px">
+        <div>
+          <h4>流程</h4>
+          <ul class="pts">
+            <li>选参考作品：只从拆解完整、开书不超过1次、未被占用的池子里抽样。</li>
+            <li>拆书：剧情单元、角色档案、情绪模块、节奏、世界观，作为素材包。</li>
+            <li>开书用adapt中度改编，是自动链默认模式：只读参考作品的抽象机制，再按自己的流程重写。</li>
+            <li>定名：生成10个候选，LLM复评选一个。</li>
+            <li>细纲和正文两个子进程并行，正文逐章验收。</li>
+            <li>写完核验，再投稿：封面、类目、逐章导入、提审。</li>
+            <li>回收：审核状态、收益、拒稿台账、飞书日报。</li>
+          </ul>
+        </div>
+        <div>
+          <h4>护栏</h4>
+          <ul class="pts guard">
+            <li>投稿默认“写完即停”，自动投稿要手动开启。</li>
+            <li>投稿前有fail-closed门禁，一本书只投一次。</li>
+            <li>连续2轮章数不涨就停链。</li>
+            <li>30分钟内3条链异常，就暂停补位。</li>
+            <li>一次性余额端点返回402就报废，不空转重试。</li>
+            <li>贵模型名单全挂时直接报错，不悄悄降级。</li>
+            <li>正文做15字连续重合检测，命中就定向改写。</li>
+            <li>失败稿存成<code>.failed</code>旁档，不进正式路径。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>实际效果</h3>
+      <div class="nums">
+        <div class="num"><b>101<small>本</small></b><span>已签约，持续产生收益</span></div>
+        <div class="num"><b>1953<small>万字</small></b><span>签约作品正文，共5847章</span></div>
+        <div class="num"><b>501<small>本</small></b><span>参考作品完成结构拆解</span></div>
+        <div class="num"><b>1152<small>条</small></b><span>自动链事件（9.10至10.21），其中110次投稿完成</span></div>
+        <div class="num"><b>121<small>组</small></b><span>提示词交叉实验，结论是复杂变体不一定比原版好</span></div>
+        <div class="num"><b>约60<small>个</small></b><span>测试文件</span></div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>最有代表性的失败和解决方案</h3>
+      <p class="fail-h">以为预判分高就能过审</p>
+      <dl class="fail">
+        <div><dt>当时的做法</dt><dd>用LLM按平台的三个维度（AI味、连贯性、情节设计）给每本书打预判分，再参考AI检测率，分高就投。</dd></div>
+        <div class="bad"><dt>结果</dt><dd>平台打回了一批书。</dd></div>
+        <div class="wide"><dt>怎么发现原因</dt><dd>逐本对照拒稿，主因是连贯性和情节双低，不是AI率。交叉实验里AI检测最“红”的组合，审稿分反而第一。我盯错了指标。</dd></div>
+        <div class="fix wide"><dt>解决</dt><dd>AI率不再做硬门禁。能机械验证的（字数、断句、章节齐全、重合度）交给代码门禁；主观质量以平台真实结果为准，拒稿台账做回归集；改提示词先锁版本，小批对照后再推广。</dd></div>
+      </dl>
+      <p class="fail-h sub-h">第二个教训：非幂等写入加自动重试</p>
+      <dl class="fail">
+        <div class="bad"><dt>现象</dt><dd>投稿时建章的POST被请求层自动重试，平台上出现了重复章节。</dd></div>
+        <div><dt>原因</dt><dd>POST实际已落章，但响应异常；请求层对所有失败一视同仁地重试，于是又建了一章，下一批的清理逻辑还可能把刚写好的章删掉。</dd></div>
+        <div class="fix wide"><dt>修法和现状</dt><dd>修法已定：非幂等POST禁止自动重试，或重试前先重查平台章表对账。目前还没落地，靠每章落盘的导入游标和断点续跑缓解，只能保证不重导已确认的章，防不住这一个窗口。</dd></div>
+      </dl>
+    </div>
+
+    <div class="blk">
+      <h3>演示视频和仓库</h3>
+      <div class="links"><span class="ph">［演示视频：待填］</span><span class="ph">［仓库链接：待填］</span></div>
+    </div>
+  
+    <a class="next" href="waimai.html"><small>下一个项目</small><b>外卖运营Agent</b><span>美团商家后台AI运营</span></a>
+  </div>
+</section>
+</main>
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <h2>联系我</h2>
+    <p class="lead">想聊聊某个系统的细节，或者有合作的想法，欢迎联系。</p>
+    <div class="contact">
+      <a href="https://github.com/FriksD" target="_blank" rel="noopener"><span>GitHub</span><b>github.com/FriksD</b></a>
+      <div><span>邮箱</span><b>［邮箱：待填］</b></div>
+      <div><span>微信</span><b>［微信：待填］</b></div>
+    </div>
+    <div class="bot"><span>钟紫晔，2026</span><span>演示里的界面和数据都是虚构的</span></div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+var $=PF.$, esc=PF.esc, RM=PF.RM, Pipe=PF.Pipe, wire=PF.wire;
+/* ───────── 项目一：方寸故事 ───────── */
+(function(){
+  var log = $('fc-log'), steps = $('fc-steps').children;
+  function L(s, cls){
+    var line = document.createElement('div');
+    if (cls) line.className = cls;
+    line.textContent = s;
+    log.appendChild(line);
+    while (log.children.length > 9) log.removeChild(log.firstChild);
+  }
+  function state(txt, cls){ var e = $('fc-state'); e.textContent = txt; e.className = 'fc-state ' + (cls || ''); }
+  function step(idx, err){
+    for (var k = 0; k < steps.length; k++){
+      var e = steps[k]; e.className = 'fc-step';
+      var em = e.querySelector('em'); if (em) e.removeChild(em);
+      if (k < idx) e.classList.add('done');
+      else if (k === idx) e.classList.add(err ? 'err' : 'cur');
+      if (k === idx && err){ var m = document.createElement('em'); m.textContent = '失败'; e.appendChild(m); }
+    }
+  }
+  function task(act, obj, tag, tcls){ $('fc-act').textContent = act; $('fc-obj').textContent = obj; var t = $('fc-tag'); t.textContent = tag; t.className = 'fc-tag ' + (tcls || ''); }
+  function tr(a, b, tot){ tot = tot || 50; $('fc-b1').style.width = (a / tot * 100) + '%'; $('fc-b2').style.width = (b / tot * 100) + '%'; $('fc-t1').textContent = a + '/' + tot; $('fc-t2').textContent = b + '/' + tot; }
+  function btn(id, on){ $(id).classList.toggle('hidden', !on); }
+  var A = '参考作品A_自动开书', T1 = '我在渡口开了家无名客栈', T2 = '重生后我把前夫的酒楼盘下来了';
+
+  var nodes = [
+    {id:'select', gate:true, name:'选参考作品', sub:'从拆文库合格池里抽样',
+      i:'拆文库全部书目、每本的开书次数、活动链占用情况', o:'一本参考作品',
+      g:'拆解完整有效；开书次数≤1；不被开书中或定名中的链占用（选书和占用在同一把锁里，防连点二开）。池子耗尽时暂停补位10分钟并告警。'},
+    {id:'analyze', name:'拆书', sub:'剧情单元、角色、情绪模块、节奏、世界观',
+      i:'参考作品原文（先做零token预检：章节切分、缺口、重复）', o:'拆文库里的结构化素材包，加逐章摘要',
+      g:'内容审核拒绝时重试，仍不过就跳过该章、落占位摘要，不中断全书；产物残缺则保留原文供重拆。'},
+    {id:'open', name:'开书', sub:'adapt中度改编，自动链默认模式',
+      i:'参考作品的抽象机制（爽点、情绪节奏、事件功能位）、目标章数', o:'开书决策卡、世界观与势力、角色档案、书名候选、简介',
+      g:'adapt只读抽象机制，不读原书正文；每阶段文件存在即算完成，断点续跑据此跳过。任务失败就停链。'},
+    {id:'name', name:'定名', sub:'10个候选，LLM复评',
+      i:'书名候选、分类和标签', o:'项目目录改名，auto.json更新',
+      g:'文件名清洗、防路径穿越、不与现有项目重名；全部冲突就停链，等人手动改名后点“继续”。'},
+    {id:'write', name:'细纲和正文并行', sub:'两个子进程：细纲生产、正文消费',
+      i:'规划章数、磁盘上已有的正文', o:'细纲、正文、追踪账本',
+      g:'写作范围按磁盘现状现算；任一子进程失败就终止另一个。章数有涨就清零计数续写，连续2轮不涨就熔断停链。'},
+    {id:'accept', gate:true, name:'正文逐章验收', sub:'不过就重写，失败稿不进正式路径',
+      i:'模型生成的单章正文', o:'通过才落正式路径；失败稿存为.failed旁档',
+      g:'字数≥1800、末字是句末标点（防半句截断）；与参考作品15字连续重合就定向改写；单章最多重试10次。重试追加语只拼在user末尾，system逐字不变，保住前缀缓存。'},
+    {id:'verify', gate:true, name:'写完核验', sub:'fail-closed',
+      i:'正文目录现状、规划章数', o:'进入待投稿，或停链并写明原因',
+      g:'规划章数取不到、缺任何一章、任一章不足1800字，都停链。它防的是“任务成功退出但某章是空壳”和“规划章数取错导致提前完本”。'},
+    {id:'human', gate:true, name:'人工开启投稿', sub:'默认写完即停',
+      i:'已核验的全书', o:'人点“一键投稿”',
+      g:'投稿是对外的不可逆写入，默认不自动投；自动投稿开关要人手动打开。'},
+    {id:'gate', gate:true, name:'投稿门禁', sub:'fail-closed，一书一投',
+      i:'正文、封面、简介、类目、笔名', o:'放行，或直接报错不派任务',
+      g:'每章≥30字、全书≥2万字；书名不带书名号；简介只取“简介正文”一节且≤500字；类目三级合法；封面必填；已投过的书不再投。缺配置时秒回原因，不派注定失败的任务。'},
+    {id:'submit', name:'投稿', sub:'封面、类目、逐章导入、提审',
+      i:'项目全部章节', o:'平台草稿进入审核中，记录投稿状态文件',
+      g:'逐章导入，每批8章，每章落盘游标；中断后按游标续传。'},
+    {id:'collect', name:'回收', sub:'审核状态、收益、拒稿台账、飞书日报',
+      i:'平台账号状态', o:'状态回填、拒稿台账、飞书日报',
+      g:'拉取失败时旧台账原样保留（临时文件加原子替换），绝不半写。'}
+  ];
+
+  var ok = [
+    {f:function(){ L('[unattended] 活动链1/2，补位一条'); }, t:500},
+    {n:'select', s:'run', f:function(){ L('[chain] 选参考作品：未开层7本，按字数分桶抽样'); }, t:650},
+    {n:'select', s:'pass', c:'通过', t:400},
+    {n:'analyze', s:'ok', c:'已有拆解', f:function(){ L('[analyze] 剧情单元3、角色3、情绪模块5，产物完整'); }, t:550},
+    {n:'open', s:'run', f:function(){ $('fc-live').textContent = '1个任务进行中'; state('开书中'); step(0); $('fc-proj').textContent = A; task('开书', A, '运行中', 'run'); L('[open] mode=adapt 机制索引 → 决策卡 → 世界观 → 角色档案'); }, t:900},
+    {n:'open', s:'ok', c:'13/13', t:350},
+    {n:'name', s:'run', f:function(){ state('定名中'); step(1); task('定名', A, '运行中', 'run'); L('[naming] 10个候选，LLM复评（temperature 0.2）'); }, t:800},
+    {n:'name', s:'ok', c:'已定名', f:function(){ $('fc-proj').textContent = T1; L('[naming] 选定《' + T1 + '》，项目改名'); }, t:450},
+    {n:'write', s:'run', f:function(){ state('写作中'); step(2); task('补纲+写正文', T1, '运行中', 'run'); tr(18, 9); $('fc-tps').textContent = 'LLM速率 63.8 tok/s，首字1.9s，端点pool-a'; L('[overlap] chapters=1-50 细纲∥正文'); }, t:700},
+    {f:function(){ tr(34, 21); L('[prose] 第021章 验收通过 2210字'); }, t:600},
+    {f:function(){ tr(50, 35); L('[llm] 429限流 → pool-a冷却30s，改走pool-b', 'w'); }, t:700},
+    {n:'accept', s:'block', c:'拦截1次', f:function(){ L('[prose] 第036章 验收失败：1604字 < 1800，重试1/10（失败稿落.failed）', 'e'); }, t:1000},
+    {n:'accept', s:'pass', c:'通过', stay:true, f:function(){ L('[prose] 第036章 验收通过 2043字'); }, t:600},
+    {f:function(){ tr(50, 50); $('fc-tps').textContent = 'LLM速率 近20次均61.4 tok/s'; }, t:500},
+    {n:'write', s:'ok', c:'50/50', f:function(){ task('补纲+写正文', T1, '完成', 'ok'); }, t:250},
+    {n:'accept', s:'pass', c:'通过', t:400},
+    {n:'verify', s:'pass', c:'通过', f:function(){ L('[verify] 1..50章齐全，每章≥1800字', 'k'); }, t:700},
+    {n:'human', s:'wait', c:'等人确认', f:function(){ state('待投稿', 'ready'); step(3); btn('fc-go', true); L('[chain] 写完即停：等人过目后点一键投稿'); }, t:1500},
+    {n:'human', s:'pass', c:'人工开启', f:function(){ btn('fc-go', false); L('[human] 一键投稿'); }, t:450},
+    {n:'gate', s:'pass', c:'通过', f:function(){ L('[submit] 门禁：简介≤500、类目合法、封面就绪、未投过', 'k'); }, t:650},
+    {n:'submit', s:'run', f:function(){ state('投稿中'); task('投稿', T1, '运行中', 'run'); L('[submit] 逐章导入，每批8章，游标落盘'); }, t:900},
+    {n:'submit', s:'ok', c:'审核中', t:350},
+    {n:'collect', s:'ok', c:'日报已推送', f:function(){ state('已投出', 'done'); step(4); task('投稿', T1, '完成', 'ok'); $('fc-live').textContent = '0个任务进行中'; L('[collect] 审核状态回填，飞书日报已推送', 'k'); }, t:300}
+  ];
+  var fault = [
+    {f:function(){ L('[chain] 完本模式，写完自动投'); }, t:300},
+    {n:'select', s:'pass', c:'通过', t:180},
+    {n:'analyze', s:'ok', c:'已有拆解', t:180},
+    {n:'open', s:'ok', c:'13/13', f:function(){ state('开书中'); step(0); }, t:180},
+    {n:'name', s:'ok', c:'已定名', f:function(){ $('fc-proj').textContent = T2; }, t:250},
+    {n:'write', s:'run', f:function(){ state('写作中'); step(2); task('补纲+写正文', T2, '运行中', 'run'); tr(33, 23, 160); L('[overlap] chapters=1-160 细纲∥正文'); }, t:900},
+    {f:function(){ task('补纲+写正文', T2, '失败', 'err'); L('[orch] 第1次失败：章数0→23有进展，计数清零，从第24章续写', 'w'); }, t:1100},
+    {f:function(){ task('补纲+写正文', T2, '运行中', 'run'); L('[llm] pool-c返回402：一次性余额端点，移出池，不重试', 'e'); }, t:1100},
+    {f:function(){ L('[orch] 第2次失败：章数仍停在23，无进展计数=1', 'w'); }, t:1000},
+    {f:function(){ task('补纲+写正文', T2, '失败', 'err'); L('[orch] 第3次失败：无进展计数=2 ≥ 2', 'e'); }, t:900},
+    {n:'write', s:'halt', c:'熔断', b:'停链：连续2轮写作无进展（章数停在23）。推飞书，等人排查后点“继续”，按失败步骤幂等重试。下游的验收、核验、投稿都不会执行。', f:function(){ state('已停链', 'halted'); step(2, true); btn('fc-cont', true); $('fc-reason').textContent = '连续2轮写作无进展（章数停在23），已熔断停链'; $('fc-live').textContent = '0个任务进行中'; L('[halted] 连续2轮写作无进展(章数停在23)，已熔断停链', 'e'); }, t:900},
+    {f:function(){ L('[unattended] 30分钟内非人为停链1/3；达到3条就暂停补位'); }, t:200}
+  ];
+  var p = new Pipe($('pipe1'), {nodes:nodes, scen:{ok:ok, fault:fault}, reset:function(){
+    log.innerHTML = ''; state('等待补位', 'idle'); step(-1); $('fc-proj').textContent = '无人值守：保持2条活动链';
+    $('fc-reason').textContent = ''; btn('fc-go', false); btn('fc-cont', false); task('—', '暂无任务', '空闲'); tr(0, 0);
+    $('fc-tps').textContent = 'LLM速率 —'; $('fc-live').textContent = '0个任务进行中';
+  }});
+  p.reset();
+  wire(p, '.ctrl[data-for="pipe1"]');
+})();
+
+
+})();
+</script>
+</body>
+</html>

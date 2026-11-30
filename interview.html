@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>采访翻译｜钟紫晔</title>
+<meta name="description" content="采访翻译：CS赛事采访AI翻译工作流。">
+<meta name="theme-color" content="#1E3AE0">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="nav-name" href="index.html">钟紫晔</a>
+    <nav class="nav-links" aria-label="页面导航"><a href="index.html#work">作品</a><a href="about.html">经历</a><a href="#contact">联系</a></nav>
+  </div>
+</header>
+<main id="top">
+<section class="sec proj" id="p3">
+  <header class="band band-fs">
+    <div class="wrap">
+      <nav class="pj" aria-label="项目"><a href="fangcun.html">方寸故事</a><a href="waimai.html">外卖Agent</a><a href="interview.html" aria-current="page">采访翻译</a><a href="rag.html">RAG问答</a></nav>
+      <div class="p-kicker"><span class="tag live">在用</span><span class="tag">有稳定稿费</span></div>
+      <h1 class="p-title">采访翻译工作流</h1>
+      <p class="p-sub">CS电竞赛事采访视频的AI翻译流水线</p>
+          <dl class="spec"><div><dt>角色</dt><dd>个人开发</dd></div><div><dt>技术栈</dt><dd>Python、Whisper、VLM、React</dd></div><div><dt>协作</dt><dd>飞书卡片和在线精校</dd></div><div><dt>状态</dt><dd>在用，有稳定稿费</dd></div></dl>
+      <div class="motif" data-m="wave" aria-hidden="true"></div>
+    </div>
+  </header>
+  <div class="wrap">
+
+    <div class="blk">
+      <h3>要解决什么问题</h3>
+      <div class="prose">
+        <p>赛事采访要尽快出中文稿。从直播或视频里截取采访，用AI完成转写和翻译初稿，人工精校后交稿。</p>
+        <p>难点在音视频：AI要知道画面里是谁在说话。认错一个人，整篇稿子就张冠李戴。</p>
+      </div>
+    </div>
+
+    <div class="blk wide">
+      <h3>动效演示</h3>
+      <div class="ctrl" data-for="pipe3">
+        <button type="button" data-play="ok">正常跑一遍</button>
+        <button type="button" class="f" data-play="fault">演示识别不可靠</button>
+        <span class="st" aria-live="polite"></span>
+      </div>
+      <div class="demo">
+        <div>
+          <p class="cap">示意：按仓库README描述绘制的飞书采访任务卡片和画面拼图，不是截图还原，人名为占位。</p>
+          <div class="win fs" id="ui3">
+            <div class="fs-card">
+              <div class="fs-hd"><b>采访任务：示例赛事 赛后采访</b><span class="fs-st" id="fs-st">等待采访</span></div>
+              <div class="fs-bd">
+                <div class="fs-prog" id="fs-prog"><span>采访</span><span>初稿</span><span>精校</span></div>
+                <div class="frames" id="frames" aria-label="画面拼图"></div>
+                <dl class="fs-kv">
+                  <dt>受访者</dt><dd id="fs-who">—</dd>
+                  <dt>采访类型</dt><dd id="fs-type">—</dd>
+                  <dt>对应比赛</dt><dd id="fs-match">—</dd>
+                </dl>
+                <ul class="fs-dyn" id="fs-dyn"></ul>
+                <div class="fs-btns"><span class="p">在线精校</span><span>从失败处重试</span><span>标记完成</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <p class="cap">流水线：依据仓库README整理，细节待我本人确认。</p>
+          <div class="pipe" id="pipe3"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blk">
+      <h3>我负责什么和关键决定</h3>
+      <ul class="pts">
+        <li>用多模态模型（VLM）识别画面里的人物，找出采访镜头和受访者。</li>
+        <li>VLM对受访者的识别不够可靠，所以加了人工兜底：识别结果不直接进稿，确认不了的标为待核对。</li>
+        <li>选手名、战队名要和赛事数据库完全一致：阵容写进转写提示词，翻译附规范名表，成稿后再逐级替换，推断出的标黄，推断不出的列入待核对。</li>
+        <li>精校页里画面随音频进度切换，人工用它分辨谁在说话。</li>
+      </ul>
+    </div>
+
+    <div class="blk">
+      <h3>实际效果</h3>
+      <div class="prose"><p>目前还在用，承接赛事采访翻译，有稳定稿费。</p></div>
+    </div>
+
+    <div class="blk">
+      <h3>最有代表性的失败和解决方案</h3>
+      <p class="fail-h">让VLM直接认受访者</p>
+      <dl class="fail">
+        <div class="bad"><dt>问题</dt><dd>VLM能找到采访镜头，但对“这个人是谁”的判断不够可靠。全自动跑下去，翻译结果会张冠李戴。</dd></div>
+        <div class="fix"><dt>解决</dt><dd>识别只做候选，不做定论：确认不了是谁、是哪场比赛就不写，标为待核对并在飞书卡片下提醒；人工在精校页对照画面改正后再出稿。</dd></div>
+      </dl>
+    </div>
+
+    <div class="blk">
+      <h3>演示视频和仓库</h3>
+      <div class="links"><a class="ln" href="https://github.com/FriksD/auto-translate" target="_blank" rel="noopener">GitHub：auto-translate</a><span class="ph">［演示视频：待填］</span></div>
+    </div>
+  
+    <a class="next" href="rag.html"><small>下一个项目</small><b>RAG知识库</b><span>课程材料检索问答</span></a>
+  </div>
+</section>
+</main>
+<footer class="foot" id="contact">
+  <div class="wrap">
+    <h2>联系我</h2>
+    <p class="lead">想聊聊某个系统的细节，或者有合作的想法，欢迎联系。</p>
+    <div class="contact">
+      <a href="https://github.com/FriksD" target="_blank" rel="noopener"><span>GitHub</span><b>github.com/FriksD</b></a>
+      <div><span>邮箱</span><b>［邮箱：待填］</b></div>
+      <div><span>微信</span><b>［微信：待填］</b></div>
+    </div>
+    <div class="bot"><span>钟紫晔，2026</span><span>演示里的界面和数据都是虚构的</span></div>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+var $=PF.$, esc=PF.esc, RM=PF.RM, Pipe=PF.Pipe, wire=PF.wire;
+/* ───────── 项目三：采访翻译 ───────── */
+(function(){
+  var fr = $('frames');
+  var xs = ['20%','55%','38%','62%','30%','48%','25%','58%','42%'];
+  for (var k = 0; k < 9; k++){ var d = document.createElement('span'); d.className = 'fr'; d.style.setProperty('--x', xs[k]); fr.appendChild(d); }
+  var F = fr.children;
+  function frames(on, hit, cls){ for (var k = 0; k < 9; k++){ F[k].className = 'fr' + (k <= on ? ' scan' : '') + (k === hit ? ' ' + (cls || 'hit') : ''); } }
+  function st(t, c){ var e = $('fs-st'); e.textContent = t; e.className = 'fs-st ' + (c || ''); }
+  function prog(n){ var s = $('fs-prog').children; for (var k = 0; k < 3; k++) s[k].classList.toggle('on', k < n); }
+  function dyn(s){ var ul = $('fs-dyn'); var li = document.createElement('li'); li.textContent = s; ul.insertBefore(li, ul.firstChild); while (ul.children.length > 3) ul.removeChild(ul.lastChild); }
+  function kv(id, v, wait){ var e = $(id); e.textContent = v; e.className = wait ? 'wait' : ''; }
+
+  var nodes = [
+    {id:'in', name:'视频输入', sub:'直播间录制，或上传采访视频',
+      i:'1到2条直播链接，或采访视频文件', o:'每30秒一段录音、每5秒一帧画面',
+      g:'未开播就等着，开播自动开录；录音只保留最近6小时。'},
+    {id:'asr', name:'音频转写', sub:'Whisper',
+      i:'音频分段', o:'滚动英文转写',
+      g:'把阵容写进转写提示词，提高选手名识别率。'},
+    {id:'vlm', name:'画面人物识别', sub:'VLM看3×3画面拼图',
+      i:'有人说话时段的画面拼图', o:'采访镜头时间段、候选受访者',
+      g:'没人说话的时段不调用，省钱；LLM结合滚动转写找出每段采访的起止，结束后自动截取。'},
+    {id:'who', gate:true, name:'确认受访者和比赛', sub:'识别只做候选',
+      i:'画面识别结果、赛程和比分数据', o:'受访者、战队、采访类型、对应比赛',
+      g:'确认不了是哪场比赛就不写比分；受访者识别不可靠时标为待核对，转人工。'},
+    {id:'tr', name:'翻译', sub:'英文清洗，再中文成稿',
+      i:'英文转写、规范名表', o:'中文初稿',
+      g:'两步都附规范名表，选手名、战队名保持原样。'},
+    {id:'term', gate:true, name:'名词规范化', sub:'逐级替换',
+      i:'中文初稿', o:'名词报告',
+      g:'拼写变体直接归一；发音相近的按发音推断并标黄；推断不出的列入待核对。'},
+    {id:'human', gate:true, name:'人工精校', sub:'对照音频和画面',
+      i:'初稿、采访音频、直播画面', o:'定稿',
+      g:'精校页画面随音频进度切换，用来分辨谁在说话；两人同时改同一段时不会悄悄覆盖。'},
+    {id:'out', name:'输出稿件', sub:'Word稿和投稿包',
+      i:'定稿', o:'Word稿、投稿包，发到飞书话题',
+      g:'TAG和最终提交仍由人工完成。'}
+  ];
+  var ok = [
+    {n:'in', s:'run', f:function(){ st('录制中'); dyn('直播间录制中，每30秒一段录音'); }, t:800},
+    {n:'in', s:'ok', c:'已截取', t:300},
+    {n:'asr', s:'run', f:function(){ dyn('转写：阵容已写进提示词'); }, t:800},
+    {n:'asr', s:'ok', c:'英文转写', t:300},
+    {n:'vlm', s:'run', f:function(){ frames(2, -1); }, t:400},
+    {f:function(){ frames(5, -1); }, t:400},
+    {f:function(){ frames(8, 4); dyn('画面：在拼图里找到采访镜头'); }, t:600},
+    {n:'vlm', s:'ok', c:'找到采访', t:300},
+    {n:'who', s:'run', t:700},
+    {n:'who', s:'pass', c:'已确认', f:function(){ kv('fs-who', '选手A（战队A）'); kv('fs-type', '赛后采访'); kv('fs-match', '战队A对战队B'); prog(1); st('处理中'); }, t:600},
+    {n:'tr', s:'run', f:function(){ dyn('英文清洗 → 中文成稿'); }, t:1000},
+    {n:'tr', s:'ok', c:'初稿', f:function(){ prog(2); }, t:300},
+    {n:'term', s:'pass', c:'标黄1处', f:function(){ dyn('名词规范化：1处按发音推断，已标黄'); }, t:800},
+    {n:'human', s:'wait', c:'待精校', f:function(){ st('待精校'); dyn('初稿就绪，在话题里提醒精校'); }, t:1400},
+    {n:'human', s:'pass', c:'已定稿', f:function(){ prog(3); }, t:400},
+    {n:'out', s:'ok', c:'Word和投稿包', f:function(){ st('已完成', 'ok'); dyn('定稿：Word和投稿包已发到飞书话题'); }, t:300}
+  ];
+  var fault = [
+    {n:'in', s:'ok', c:'已截取', f:function(){ st('录制中'); }, t:200},
+    {n:'asr', s:'ok', c:'英文转写', t:200},
+    {n:'vlm', s:'run', f:function(){ frames(4, -1); }, t:500},
+    {f:function(){ frames(8, 6, 'miss'); dyn('画面：多人同框，受访者不确定'); }, t:700},
+    {n:'vlm', s:'ok', c:'候选2人', t:300},
+    {n:'who', s:'run', t:800},
+    {n:'who', s:'halt', c:'转人工', b:'示意场景：画面里不止一个人，VLM给出的受访者不可靠。识别结果不直接进稿：受访者标为待核对，在飞书卡片下提醒；人工在精校页对照画面改正后再继续。确认不了比赛就不写比分。', f:function(){ kv('fs-who', '待核对：识别不可靠', true); kv('fs-type', '赛后采访'); kv('fs-match', '未确认，不写比分', true); prog(1); st('需要人处理', 'warn'); dyn('受访者识别不可靠，请人工确认'); }, t:300}
+  ];
+  var p = new Pipe($('pipe3'), {nodes:nodes, scen:{ok:ok, fault:fault}, reset:function(){
+    frames(-1, -1); st('等待采访'); prog(0); $('fs-dyn').innerHTML = ''; kv('fs-who', '—'); kv('fs-type', '—'); kv('fs-match', '—');
+  }});
+  p.reset();
+  wire(p, '.ctrl[data-for="pipe3"]');
+})();
+
+
+})();
+</script>
+</body>
+</html>
